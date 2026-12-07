@@ -7,6 +7,7 @@ bool MemoryBoard::update_board(const bgf::Move<char>& move) {
     int y = move.get_y();
     if(!in_bounds(x, y) || board[x][y] != BLANK) return false;
     board[x][y] = move.get_symbol();
+    n_moves++;
     return true;
 }
 
@@ -26,6 +27,21 @@ bool MemoryBoard::is_win(const bgf::Player<char>& player) const{
 bool MemoryBoard::is_draw(const bgf::Player<char>& player) const {
     if (n_moves == 9 && !is_win(player)) return true;
     return false;
+}
+
+vector<bgf::Move<char>> MemoryBoard::get_valid_moves(char symbol) const {
+    vector<bgf::Move<char>> moves;
+    moves.reserve(9 - n_moves);
+
+    for (int i = 0; i < rows; i++){
+        for (int j = 0; j < columns; j++){
+            if (board[i][j] == BLANK){
+                moves.emplace_back(i, j, symbol);
+            }
+        }
+    }
+
+    return moves;
 }
 
 vector<vector<char>> MemoryBoard::get_display_matrix() const {
@@ -56,7 +72,11 @@ array<shared_ptr<bgf::Player<char>>, 2> MemoryConsoleUI::setup_players() {
         string name = prompt_player_name(label);
         bgf::PlayerType type = prompt_player_type(label);
         char symbol = (i == 0) ? 'X' : 'O'; 
-        players[i] = make_shared<bgf::Player<char>>(name, symbol, type);
+        if (type == bgf::PlayerType::RANDOM) {
+            players[i] = make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        } else {
+            players[i] = make_shared<bgf::Player<char>>(name, symbol, type);
+        }
     }
 
     return players;
