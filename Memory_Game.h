@@ -19,6 +19,9 @@ public:
 };
 
 class MemoryConsoleUI : public bgf::ConsoleUI<char> {
+protected:
+    bgf::PlayerType prompt_player_type(const string& label);
+
 public:
     MemoryConsoleUI();
 

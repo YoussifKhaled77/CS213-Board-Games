@@ -63,6 +63,19 @@ vector<vector<char>> MemoryBoard::get_display_matrix() const {
 
 MemoryConsoleUI::MemoryConsoleUI() : bgf::ConsoleUI<char>(3) {}
 
+bgf::PlayerType MemoryConsoleUI::prompt_player_type(const string& label) {
+    cout << "Choose " << label << " type:\n"
+         << "1. Human\n"
+         << "2. Random Player\n> ";
+    int choice = 1;
+    while (!(cin >> choice) || choice < 1 || choice > 2) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid choice. Enter 1 or 2: ";
+    }
+    return choice == 2 ? bgf::PlayerType::RANDOM : bgf::PlayerType::HUMAN;
+}
+
 
 array<shared_ptr<bgf::Player<char>>, 2> MemoryConsoleUI::setup_players() {
     array<shared_ptr<bgf::Player<char>>, 2> players;
