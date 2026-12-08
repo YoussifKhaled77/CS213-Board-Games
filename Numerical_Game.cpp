@@ -1,4 +1,7 @@
 #include "Numerical_Game.h"
+#include <iostream>
+#include <limits>
+#include <random>
 
 NumericalBoard::NumericalBoard() : bgf::Board<int>(3, 3, BLANK) {}
 
@@ -75,9 +78,86 @@ std::vector<bgf::Move<int>> NumericalBoard::get_valid_moves(int symbol) const {
     return moves;
 }
 
-NumericalConsoleUI :: NumericalConsoleUI() :bgf::ConsoleUI<int>(3){}
+NumericalRandomPlayer::NumericalRandomPlayer(std::string name, int symbol)
+    : bgf::Player<int>(std::move(name), symbol, bgf::PlayerType::RANDOM),
+      rng(std::random_device{}()) {}
 
-std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_players(){
+std::optional<bgf::Move<int>> NumericalRandomPlayer::choose_move() {
+    const bgf::Board<int>* board = get_board_ptr();
+    if (board == nullptr) {
+        return std::nullopt;
+    }
+
+    std::vector<bgf::Move<int>> all_valid_moves;
+
+    int start_num = 1;
+    if (get_symbol() % 2 != 0) {
+        start_num = 1;
+    } else {
+        start_num = 2;
+    }
+
+    for (int num = start_num; num <= 9; num += 2) {
+        std::vector<bgf::Move<int>> moves_for_num = board->get_valid_moves(num);
+        for (size_t i = 0; i < moves_for_num.size(); ++i) {
+            all_valid_moves.push_back(moves_for_num[i]);
+        }
+    }
+
+    if (all_valid_moves.empty()) {
+        return std::nullopt;
+    }
+
+    std::uniform_int_distribution<size_t> dist(0, all_valid_moves.size() - 1);
+    return all_valid_moves[dist(rng)];
+}
+
+NumericalAIPlayer::NumericalAIPlayer(std::string name, int symbol)
+    : bgf::Player<int>(std::move(name), symbol, bgf::PlayerType::AI) {}
+
+std::optional<bgf::Move<int>> NumericalAIPlayer::choose_move() {
+    const bgf::Board<int>* board = get_board_ptr();
+    if (board == nullptr) {
+        return std::nullopt;
+    }
+
+    int start_num = 1;
+    if (get_symbol() % 2 != 0) {
+        start_num = 1;
+    } else {
+        start_num = 2;
+    }
+
+    std::vector<bgf::Move<int>> all_valid_moves;
+    for (int num = start_num; num <= 9; num += 2) {
+        std::vector<bgf::Move<int>> moves_for_num = board->get_valid_moves(num);
+        for (size_t i = 0; i < moves_for_num.size(); ++i) {
+            all_valid_moves.push_back(moves_for_num[i]);
+        }
+    }
+
+    if (all_valid_moves.empty()) {
+        return std::nullopt;
+    }
+
+    std::unique_ptr<bgf::Board<int>> temp_board = board->clone();
+    if (temp_board != nullptr) {
+        for (size_t i = 0; i < all_valid_moves.size(); ++i) {
+            if (temp_board->update_board(all_valid_moves[i])) {
+                if (temp_board->is_win(*this)) {
+                    return all_valid_moves[i];
+                }
+                temp_board->undo_move(all_valid_moves[i]);
+            }
+        }
+    }
+
+    return all_valid_moves[0];
+}
+
+NumericalConsoleUI::NumericalConsoleUI() : bgf::ConsoleUI<int>(3) {}
+
+std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_players() {
     std::string name1 = prompt_player_name("Player 1 (Odd)");
     bgf::PlayerType type1 = prompt_player_type("Player 1 (Odd)");
 
@@ -86,14 +166,18 @@ std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_playe
 
     std::shared_ptr<bgf::Player<int>> p1;
     if (type1 == bgf::PlayerType::RANDOM) {
-        p1 = std::make_shared<bgf::RandomPlayer<int>>(name1, 1);
+        p1 = std::make_shared<NumericalRandomPlayer>(name1, 1);
+    } else if (type1 == bgf::PlayerType::AI) {
+        p1 = std::make_shared<NumericalAIPlayer>(name1, 1);
     } else {
         p1 = std::make_shared<bgf::Player<int>>(name1, 1, type1);
     }
 
     std::shared_ptr<bgf::Player<int>> p2;
     if (type2 == bgf::PlayerType::RANDOM) {
-        p2 = std::make_shared<bgf::RandomPlayer<int>>(name2, 2);
+        p2 = std::make_shared<NumericalRandomPlayer>(name2, 2);
+    } else if (type2 == bgf::PlayerType::AI) {
+        p2 = std::make_shared<NumericalAIPlayer>(name2, 2);
     } else {
         p2 = std::make_shared<bgf::Player<int>>(name2, 2, type2);
     }
