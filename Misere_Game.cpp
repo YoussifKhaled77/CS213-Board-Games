@@ -1,8 +1,8 @@
 #include "Misere_Game.h"
 
-MisereTicTacToeBoard::MisereTicTacToeBoard() : bgf::Board<char>(3, 3, BLANK) {}
+MisereBoard::MisereBoard() : bgf::Board<char>(3, 3, BLANK) {}
 
-bool MisereTicTacToeBoard::update_board(const bgf::Move<char>& move) {
+bool MisereBoard::update_board(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
     if (!in_bounds(x, y) || board[x][y] != BLANK) return false;
@@ -11,7 +11,7 @@ bool MisereTicTacToeBoard::update_board(const bgf::Move<char>& move) {
     return true;
 }
 
-bool MisereTicTacToeBoard::has_three_in_a_row(char symbol) const {
+bool MisereBoard::has_three_in_a_row(char symbol) const {
     for (int i = 0; i < 3; i++) {
         if ((board[i][0] == symbol && board[i][1] == symbol && board[i][2] == symbol) ||
             (board[0][i] == symbol && board[1][i] == symbol && board[2][i] == symbol)) {
@@ -23,19 +23,19 @@ bool MisereTicTacToeBoard::has_three_in_a_row(char symbol) const {
            (board[0][2] == symbol && board[1][1] == symbol && board[2][0] == symbol);
 }
 
-bool MisereTicTacToeBoard::is_win(const bgf::Player<char>&) const {
+bool MisereBoard::is_win(const bgf::Player<char>&) const {
     return false;
 }
 
-bool MisereTicTacToeBoard::is_lose(const bgf::Player<char>& player) const {
+bool MisereBoard::is_lose(const bgf::Player<char>& player) const {
     return has_three_in_a_row(player.get_symbol());
 }
 
-bool MisereTicTacToeBoard::is_draw(const bgf::Player<char>& player) const {
+bool MisereBoard::is_draw(const bgf::Player<char>& player) const {
     return n_moves == 9 && !has_three_in_a_row('X') && !has_three_in_a_row('O');
 }
 
-vector<bgf::Move<char>> MisereTicTacToeBoard::get_valid_moves(char symbol) const {
+vector<bgf::Move<char>> MisereBoard::get_valid_moves(char symbol) const {
     vector<bgf::Move<char>> moves;
     moves.reserve(9 - n_moves);
 
@@ -50,9 +50,9 @@ vector<bgf::Move<char>> MisereTicTacToeBoard::get_valid_moves(char symbol) const
     return moves;
 }
 
-MisereTicTacToeConsoleUI::MisereTicTacToeConsoleUI() : bgf::ConsoleUI<char>(3) {}
+MisereConsoleUI::MisereConsoleUI() : bgf::ConsoleUI<char>(3) {}
 
-bgf::PlayerType MisereTicTacToeConsoleUI::prompt_player_type(const string& label) {
+bgf::PlayerType MisereConsoleUI::prompt_player_type(const string& label) {
     cout << "Choose " << label << " type:\n"
          << "1. Human\n"
          << "2. Random Player\n> ";
@@ -65,7 +65,7 @@ bgf::PlayerType MisereTicTacToeConsoleUI::prompt_player_type(const string& label
     return choice == 2 ? bgf::PlayerType::RANDOM : bgf::PlayerType::HUMAN;
 }
 
-array<shared_ptr<bgf::Player<char>>, 2> MisereTicTacToeConsoleUI::setup_players() {
+array<shared_ptr<bgf::Player<char>>, 2> MisereConsoleUI::setup_players() {
     array<shared_ptr<bgf::Player<char>>, 2> players;
 
     for (int i = 0; i < 2; i++) {
@@ -83,7 +83,7 @@ array<shared_ptr<bgf::Player<char>>, 2> MisereTicTacToeConsoleUI::setup_players(
     return players;
 }
 
-optional<bgf::Move<char>> MisereTicTacToeConsoleUI::get_human_move(const bgf::Player<char>& player) {
+optional<bgf::Move<char>> MisereConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int x, y;
     cout << "\n" << player.get_name() << " (" << player.get_symbol()
          << ") - Enter your move (row and column): ";
