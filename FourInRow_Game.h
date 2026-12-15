@@ -1,0 +1,34 @@
+#pragma once
+
+#include "BoardGame_Framework.h"
+#include <array>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+class FourBoard : public bgf::Board<char> {
+private:
+    int count_in_direction(int x, int y, int dx, int dy, char symbol) const;
+
+public:
+    FourBoard();
+
+    bool update_board(const bgf::Move<char>& move) override;
+    bool is_win(const bgf::Player<char>& player) const override;
+    bool is_draw(const bgf::Player<char>& player) const override;
+    std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+
+    int lowest_empty_row(int column) const;
+};
+
+class FourConsoleUI : public bgf::ConsoleUI<char> {
+private:
+    std::shared_ptr<bgf::Player<char>> create_player(const std::string& name, char symbol);
+
+public:
+    FourConsoleUI();
+
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
+    std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
+};
